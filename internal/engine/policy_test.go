@@ -22,3 +22,14 @@ func TestIOC(t *testing.T) {
 		t.Fatal(f, err, s)
 	}
 }
+func TestFOK(t *testing.T) {
+	e := New(Limits{100, 200})
+	place(t, e, Order{"a", Sell, 5, 1})
+	place(t, e, Order{"b", Sell, 6, 1})
+	if _, err := e.Place(Order{"m", Buy, 5, 2}, FOK); err != ErrLiquidity || e.Reserved() != 11 {
+		t.Fatal(err)
+	}
+	if f, err := e.Place(Order{"m", Buy, 6, 2}, FOK); err != nil || len(f) != 2 || e.Reserved() != 0 {
+		t.Fatal(f, err)
+	}
+}

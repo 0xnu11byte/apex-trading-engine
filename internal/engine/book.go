@@ -10,6 +10,7 @@ type Fill struct {
 type entry struct {
 	Order
 	remaining int64
+	cancelled int64
 }
 
 type book struct {

@@ -7,7 +7,9 @@ import (
 
 func TestPriceTime(t *testing.T) {
 	var b book
-	add := func(id string, s Side, p, q int64) []Fill { return b.match(&entry{Order{id, s, p, q}, q}) }
+	add := func(id string, s Side, p, q int64) []Fill {
+		return b.match(&entry{Order: Order{id, s, p, q}, remaining: q})
+	}
 	add("a", Sell, 101, 3)
 	add("b", Sell, 100, 2)
 	add("c", Sell, 100, 1)

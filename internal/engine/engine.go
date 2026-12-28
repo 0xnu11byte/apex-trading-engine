@@ -36,7 +36,7 @@ func (e *Engine) Submit(o Order) ([]Fill, error) {
 	if err := e.limits.check(o, e.reserved); err != nil {
 		return nil, err
 	}
-	in := &entry{o, o.Qty}
+	in := &entry{Order: o, remaining: o.Qty}
 	e.orders[o.ID] = in
 	fills := e.book.match(in)
 	for _, fill := range fills {
@@ -59,6 +59,7 @@ func (e *Engine) Cancel(id string) error {
 	i := slices.Index(*side, o)
 	*side = slices.Delete(*side, i, i+1)
 	e.reserved -= o.Price * o.remaining
+	o.cancelled = o.remaining
 	o.remaining = 0
 	return nil
 }

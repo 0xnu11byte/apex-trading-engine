@@ -22,3 +22,18 @@ func TestStatus(t *testing.T) {
 		t.Fatal(s)
 	}
 }
+func TestReplace(t *testing.T) {
+	e := New(Limits{100, 100})
+	place(t, e, Order{"a", Buy, 5, 10})
+	place(t, e, Order{"b", Buy, 5, 5})
+	if _, err := e.Replace("a", Order{"c", Buy, 5, 16}); err != ErrLimit || e.Reserved() != 75 {
+		t.Fatal(err)
+	}
+	if _, err := e.Replace("a", Order{"c", Buy, 5, 14}); err != nil {
+		t.Fatal(err)
+	}
+	f, err := e.Submit(Order{"s", Sell, 5, 1})
+	if err != nil || len(f) != 1 || f[0].Maker != "b" {
+		t.Fatal(f, err)
+	}
+}

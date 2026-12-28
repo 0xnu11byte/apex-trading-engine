@@ -78,3 +78,25 @@ func (e *Engine) Cancel(id string) error {
 	o.remaining = 0
 	return nil
 }
+
+// Replace assigns fresh priority. Qty is the new outstanding size.
+// All fallible checks run before cancellation under single-writer ownership.
+func (e *Engine) Replace(id string, next Order) ([]Fill, error) {
+	old := e.orders[id]
+	if old == nil || old.remaining == 0 {
+		return nil, ErrClosed
+	}
+	if e.orders[next.ID] != nil {
+		return nil, ErrConflict
+	}
+	if old.Side != next.Side {
+		return nil, ErrInvalid
+	}
+	if err := e.limits.check(next, e.reserved-old.Price*old.remaining); err != nil {
+		return nil, err
+	}
+	if err := e.Cancel(id); err != nil {
+		return nil, err
+	}
+	return e.Submit(next)
+}

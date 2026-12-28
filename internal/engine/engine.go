@@ -54,7 +54,7 @@ func (e *Engine) Place(o Order, p Policy) ([]Fill, error) {
 		e.reserved -= fill.Price * fill.Qty
 	}
 	e.reserved += in.Price * in.remaining
-	if p == Market && in.remaining > 0 {
+	if p != GTC && in.remaining > 0 {
 		e.Cancel(o.ID)
 	}
 	in.Order = o

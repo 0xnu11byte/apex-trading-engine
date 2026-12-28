@@ -12,3 +12,13 @@ func TestMarket(t *testing.T) {
 		t.Fatal(f, err, s, e.Reserved())
 	}
 }
+func TestIOC(t *testing.T) {
+	e := New(Limits{100, 200})
+	place(t, e, Order{"a", Sell, 5, 1})
+	place(t, e, Order{"b", Sell, 6, 1})
+	f, err := e.Place(Order{"m", Buy, 5, 3}, IOC)
+	s, _ := e.Lookup("m")
+	if err != nil || len(f) != 1 || s.Cancelled != 2 || e.Reserved() != 6 {
+		t.Fatal(f, err, s)
+	}
+}

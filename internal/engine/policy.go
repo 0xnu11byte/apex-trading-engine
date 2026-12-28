@@ -6,6 +6,7 @@ type Policy string
 
 const (
 	GTC    Policy = "GTC"
+	IOC    Policy = "IOC"
 	Market Policy = "MARKET"
 )
 
@@ -21,7 +22,7 @@ func (e *Engine) opposite(s Side) []*entry {
 // Price a market request at the highest executable tick for risk.
 // A sell needs the lowest reachable limit for matching, handled separately.
 func (e *Engine) priced(o Order, p Policy) (Order, error) {
-	if p == GTC {
+	if p == GTC || p == IOC {
 		return o, o.validate()
 	}
 	if p != Market || o.Price != 0 {

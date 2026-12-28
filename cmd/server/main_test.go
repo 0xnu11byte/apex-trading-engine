@@ -1,6 +1,8 @@
 package main
 
 import (
+	"example.com/apex/internal/paper"
+
 	"encoding/json"
 	"net/http/httptest"
 	"strings"
@@ -10,7 +12,7 @@ import (
 
 func TestSession(t *testing.T) {
 	h := handler()
-	post := func(body string, code int) snapshot {
+	post := func(body string, code int) paper.Snapshot {
 		t.Helper()
 		r := httptest.NewRequest("POST", "http://127.0.0.1:8080/api/session", strings.NewReader(body))
 		r.Header.Set("Content-Type", "application/json")
@@ -19,7 +21,7 @@ func TestSession(t *testing.T) {
 		if w.Code != code {
 			t.Fatal(w.Code, w.Body.String())
 		}
-		var v snapshot
+		var v paper.Snapshot
 		if code == 200 {
 			if err := json.Unmarshal(w.Body.Bytes(), &v); err != nil {
 				t.Fatal(err)

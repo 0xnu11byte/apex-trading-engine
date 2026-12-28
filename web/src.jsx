@@ -63,6 +63,8 @@ function Chart({ bids, asks }) {
   );
 }
 
+const demo = import.meta.env.MODE === "vercel";
+const storageKey = "apex-demo-v1";
 function App() {
   const [data, set] = useState(null),
     [busy, lock] = useState(false),
@@ -85,19 +87,27 @@ function App() {
       tell("");
     }
     try {
+      let payload = cmd;
+      if (demo) {
+        const history = JSON.parse(sessionStorage.getItem(storageKey) || "[]");
+        payload =
+          cmd?.Action === "reset" ? [] : cmd ? [...history, cmd] : history;
+      }
       const r = await fetch(
         "/api/session",
-        cmd
+        payload
           ? {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(cmd),
+              body: JSON.stringify(payload),
             }
           : {},
       );
       if (!r.ok) throw Error((await r.text()).trim());
       const next = await r.json();
       if (seq !== sequence.current) return;
+      if (demo && cmd)
+        sessionStorage.setItem(storageKey, JSON.stringify(payload));
       set(next);
       disconnect(false);
       if (cmd) {
@@ -124,13 +134,16 @@ function App() {
   }
   useEffect(() => {
     request();
+    if (demo) return;
     const timer = setInterval(() => request(), 2000);
     return () => clearInterval(timer);
   }, []);
   if (!data)
     return (
       <main>
-        {offline ? "Cannot reach Go server. Retrying…" : "Connecting to Apex…"}
+        {offline
+          ? "Session unavailable. Check the API and reload."
+          : "Connecting to Apex…"}
       </main>
     );
   const {
@@ -416,8 +429,10 @@ function App() {
         </section>
       </div>
       <footer>
-        SIMULATED MARKET　 /　 Shared session · Last-trade P&L · Updates every
-        2s
+        SIMULATED MARKET　 /　{" "}
+        {demo
+          ? "Tab session · 250 commands · Last-trade P&L"
+          : "Shared session · Last-trade P&L · Updates every 2s"}
       </footer>
     </main>
   );

@@ -119,7 +119,7 @@ The race detector requires a supported C toolchain. The [invariant test](interna
 ## Deployment
 
 1. Push the repository to GitHub, including the Go module, React lockfile and [Vercel configuration](vercel.json).
-2. In [Vercel](https://vercel.com/new), import the repository. Keep the root directory at `./`, choose **Other** and leave command overrides off.
+2. In [Vercel](https://vercel.com/new), import the repository. Keep the root directory at `./`, choose **Vite** and leave command overrides off.
 3. Deploy. The configuration runs the Vite build in Vercel mode, publishes `web/dist` and uses the Go function under `api/`. No secrets or database are required.
 4. Open `/api/session` to confirm it returns JSON. In the terminal, submit an order and reload. The order should remain visible. Open the URL independently in a fresh tab to check session isolation.
 

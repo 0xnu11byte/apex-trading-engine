@@ -1,0 +1,7 @@
+{
+  "name": "apex-vercel",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix web run build -- --mode vercel"
+  }
+}

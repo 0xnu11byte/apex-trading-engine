@@ -15,3 +15,12 @@ jobs:
       - run: go vet ./...
       - run: go test -race ./...
       - run: go run ./cmd/apex
+  dashboard:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm.cmd --prefix web ci
+      - run: npm.cmd --prefix web run build

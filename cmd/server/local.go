@@ -7,6 +7,8 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"os"
+	"strconv"
 
 	"sync"
 	"time"
@@ -14,7 +16,11 @@ import (
 	"example.com/apex/internal/paper"
 )
 
-func handler() http.Handler {
+// Keep this local-only command out of Vercel's cmd/server/main.go detection.
+// Production uses the stateless function in api/session.go.
+func handler() http.Handler { return localHandler("8080") }
+
+func localHandler(port string) http.Handler {
 	var mu sync.Mutex
 	s := paper.New()
 	mux := http.NewServeMux()
@@ -53,7 +59,7 @@ func handler() http.Handler {
 	})
 	mux.Handle("/", http.FileServer(http.Dir("web/dist")))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Host != "127.0.0.1:8080" && r.Host != "localhost:8080" {
+		if r.Host != "127.0.0.1:"+port && r.Host != "localhost:"+port {
 			http.Error(w, "local only", 403)
 			return
 		}
@@ -61,7 +67,16 @@ func handler() http.Handler {
 	})
 }
 func main() {
-	srv := http.Server{Addr: "127.0.0.1:8080", Handler: handler(), ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second}
-	log.Print("Apex simulator http://127.0.0.1:8080")
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	n, err := strconv.ParseUint(port, 10, 16)
+	if err != nil || n == 0 {
+		log.Fatal("PORT must be between 1 and 65535")
+	}
+	port = strconv.FormatUint(n, 10)
+	srv := http.Server{Addr: "127.0.0.1:" + port, Handler: localHandler(port), ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second}
+	log.Printf("Apex simulator http://%s", srv.Addr)
 	log.Fatal(srv.ListenAndServe())
 }

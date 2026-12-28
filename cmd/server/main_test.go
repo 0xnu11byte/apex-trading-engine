@@ -64,3 +64,15 @@ func TestConcurrent(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+func TestLocalPort(t *testing.T) {
+	h := localHandler("45061")
+	for host, want := range map[string]int{"127.0.0.1:45061": 200, "localhost:45061": 200, "localhost:8080": 403, "example.org:45061": 403} {
+		r := httptest.NewRequest("GET", "http://"+host+"/api/session", nil)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != want {
+			t.Errorf("%s: got %d, want %d", host, w.Code, want)
+		}
+	}
+}

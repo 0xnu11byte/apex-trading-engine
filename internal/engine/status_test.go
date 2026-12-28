@@ -37,3 +37,17 @@ func TestReplace(t *testing.T) {
 		t.Fatal(f, err)
 	}
 }
+func TestDepth(t *testing.T) {
+	e := New(Limits{100, 200})
+	place(t, e, Order{"a", Buy, 5, 4})
+	place(t, e, Order{"b", Buy, 5, 1})
+	place(t, e, Order{"c", Sell, 6, 1})
+	d := e.Depth()
+	if len(d.Bids) != 1 || d.Bids[0] != (Level{5, 5}) || d.Asks[0].Price != 6 {
+		t.Fatal(d)
+	}
+	d.Bids[0].Qty = 0
+	if e.Depth().Bids[0].Qty != 5 {
+		t.Fatal("aliased snapshot")
+	}
+}

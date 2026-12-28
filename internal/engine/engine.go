@@ -27,22 +27,37 @@ func (e *Engine) Reserved() int64 { return e.reserved }
 // Submit emits only new fills. An exact retry has no side effects,
 // including after cancellation. Rejected requests do not consume IDs.
 func (e *Engine) Submit(o Order) ([]Fill, error) {
+	return e.Place(o, GTC)
+}
+
+func (e *Engine) Place(o Order, p Policy) ([]Fill, error) {
 	if old := e.orders[o.ID]; old != nil {
-		if old.Order != o {
+		if old.Order != o || old.policy != p {
 			return nil, ErrConflict
 		}
 		return nil, nil
 	}
-	if err := e.limits.check(o, e.reserved); err != nil {
+	checked, err := e.priced(o, p)
+	if err != nil {
 		return nil, err
 	}
-	in := &entry{Order: o, remaining: o.Qty}
+	if err := e.limits.check(checked, e.reserved); err != nil {
+		return nil, err
+	}
+	in := &entry{Order: checked, remaining: o.Qty, policy: p}
 	e.orders[o.ID] = in
+	if p == Market && o.Side == Sell {
+		in.Price = 1
+	}
 	fills := e.book.match(in)
 	for _, fill := range fills {
 		e.reserved -= fill.Price * fill.Qty
 	}
 	e.reserved += in.Price * in.remaining
+	if p == Market && in.remaining > 0 {
+		e.Cancel(o.ID)
+	}
+	in.Order = o
 	return fills, nil
 }
 

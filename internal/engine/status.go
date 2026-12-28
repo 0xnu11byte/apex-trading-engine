@@ -11,6 +11,7 @@ const (
 
 type Status struct {
 	Order
+	Policy                         Policy
 	State                          State
 	Executed, Remaining, Cancelled int64
 }
@@ -20,7 +21,7 @@ func (e *Engine) Lookup(id string) (Status, bool) {
 	if x == nil {
 		return Status{}, false
 	}
-	s := Status{x.Order, Open, x.Qty - x.remaining - x.cancelled, x.remaining, x.cancelled}
+	s := Status{x.Order, x.policy, Open, x.Qty - x.remaining - x.cancelled, x.remaining, x.cancelled}
 	switch {
 	case s.Cancelled > 0:
 		s.State = Cancelled

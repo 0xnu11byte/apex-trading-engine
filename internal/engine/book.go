@@ -11,6 +11,7 @@ type entry struct {
 	Order
 	remaining int64
 	cancelled int64
+	policy    Policy
 }
 
 type book struct {

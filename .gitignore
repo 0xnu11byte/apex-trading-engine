@@ -1,0 +1,4 @@
+/apex
+/bin/
+*.prof
+coverage.out
